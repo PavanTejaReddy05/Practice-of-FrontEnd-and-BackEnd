@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 from pymongo import MongoClient
 from dotenv import load_dotenv
 import os
+import requests
 from pwdlib import PasswordHash
 
 load_dotenv()
@@ -57,3 +58,18 @@ def signInfunc(credentials:signIn):
     if verify_pwd(credentials.password, user["password"]):
         return "User Signed Successfully"
     return "Username or Password are Incorrect"
+
+@app.get("/getWeatherDetails")
+def wetherDetails(city:str):
+    APIKey=os.getenv("WeatherAPIKey")
+    url=f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={APIKey}&units=metric"
+    res=requests.get(url).json()
+    data={
+        "Name":city,
+        "Longitude":res["coord"]["lon"],
+        "Latitude":res["coord"]["lat"],
+        "Description":res["weather"][0]["description"],
+        "Temperature in Celcius":res["main"]["temp"]
+        }
+    # data=res
+    return data
